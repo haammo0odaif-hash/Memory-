@@ -608,7 +608,7 @@ export async function audioDuration(blob) {
  * يُنتج فيديو للذكرى.
  * @returns {Promise<Blob>}
  */
-export async function renderVideo({ canvas, storyboard, date, audioBlob, music = true, onProgress = () => {}, onScene = () => {} }) {
+export async function renderVideo({ canvas, storyboard, date, audioBlob, music = true, bitrate = 4_000_000, onProgress = () => {}, onScene = () => {} }) {
   if (!window.MediaRecorder || !canvas.captureStream) throw new Error("متصفحك لا يدعم إنتاج الفيديو. جرّب Chrome أو Edge أو Safari الحديث.");
   await document.fonts?.load('700 40px "Tajawal"').catch(() => {});
   await document.fonts?.load('700 76px "Amiri"').catch(() => {});
@@ -631,7 +631,7 @@ export async function renderVideo({ canvas, storyboard, date, audioBlob, music =
 
   const stream = new MediaStream([...canvas.captureStream(FPS).getVideoTracks(), ...dest.stream.getAudioTracks()]);
   const mimeType = pickMime();
-  const recorder = new MediaRecorder(stream, { mimeType: mimeType || undefined, videoBitsPerSecond: 4_000_000 });
+  const recorder = new MediaRecorder(stream, { mimeType: mimeType || undefined, videoBitsPerSecond: bitrate });
   const chunks = [];
   recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
   const done = new Promise((resolve) => (recorder.onstop = resolve));

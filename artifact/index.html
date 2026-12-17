@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14112b">
+  <title>ذكرى</title>
+  <meta name="claude:search" content="تطبيق يوميات عربي اسمه ذكرى: يكتب المستخدم أو يملي ما جرى في يومه، فيحوّله التطبيق إلى فيديو قصير متحرك بمشاهد مرسومة وعبارات عربية وموسيقى هادئة، ويحفظه بتاريخه. فيه تقويم للأيام المدوّنة وسلسلة أيام متتالية وأرشيف للذكريات بتصميم ليلي دافئ. يشبه دفتر يوميات مصوّر أو مذكرات فيديو.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3c46b"/><stop offset=".6" stop-color="#ef8f8f"/><stop offset="1" stop-color="#b48cf0"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="#1b1440"/><circle cx="256" cy="256" r="150" fill="none" stroke="url(#lg)" stroke-width="26"/><path d="M256 160v100l64 40" fill="none" stroke="url(#lg)" stroke-width="26" stroke-linecap="round"/></svg>
+      <h1>ذكرى</h1>
+    </div>
+    <div class="topbar-actions">
+      <span class="streak" id="streak" title="أيام متتالية">🔥 <b>0</b></span>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ اكتب يومك ============ -->
+    <section class="view active" id="view-compose" aria-labelledby="tab-compose">
+      <div class="card hero">
+        <p class="greet" id="greet">مساء الخير</p>
+        <h2>كيف كان يومك؟</h2>
+        <p class="muted">احكِ لنا ما جرى بالتفصيل، وسنحوّله إلى فيديو تعود إليه متى اشتقت لهذا اليوم.</p>
+
+        <label class="date-row">
+          <span>📅</span>
+          <input type="date" id="entryDate">
+          <span class="date-labels"><b id="dateGreg"></b><small id="dateHijri"></small></span>
+        </label>
+        <p class="notice hidden" id="existingNotice">لديك ذكرى محفوظة لهذا اليوم — الحفظ سيحدّثها.</p>
+
+        <div class="mode-switch" role="tablist">
+          <button role="tab" class="active" data-mode="voice">🎙️ بصوتي</button>
+          <button role="tab" data-mode="text">✍️ بالكتابة</button>
+        </div>
+
+        <div class="voice-panel" id="voicePanel">
+          <button class="rec-btn" id="recBtn" aria-label="ابدأ التسجيل">
+            <span class="rec-dot"></span>
+          </button>
+          <div class="rec-info">
+            <b id="recState">اضغط وابدأ الحديث</b>
+            <span id="recTimer">00:00</span>
+          </div>
+          <p class="muted small" id="sttNote"></p>
+        </div>
+
+        <textarea id="entryText" rows="8" placeholder="صحيت الصبح على صوت المطر، شربت قهوتي مع أمي، ثم رحت الدوام وكان عندي اجتماع مهم…"></textarea>
+        <div class="row between small muted"><span id="charCount">0 حرف</span><span id="aiBadge"></span></div>
+
+        <button class="primary big" id="createBtn">✨ حوّل يومي إلى فيديو</button>
+      </div>
+
+      <div class="card studio hidden" id="studio">
+        <h3>استوديو الذكرى</h3>
+        <ol class="steps" id="steps">
+          <li data-step="script">كتابة سيناريو اليوم</li>
+          <li data-step="render">رسم المشاهد وتسجيل الفيديو</li>
+          <li data-step="save">الحفظ في السحابة</li>
+        </ol>
+        <div class="stage">
+          <canvas id="stage" width="720" height="1280"></canvas>
+          <video id="resultVideo" class="hidden" controls playsinline></video>
+        </div>
+        <div class="progress"><span id="progressBar"></span></div>
+        <p class="muted small" id="studioHint">أبقِ الصفحة مفتوحة أثناء إنتاج الفيديو.</p>
+        <div class="scenes" id="sceneList"></div>
+        <label class="check"><input type="checkbox" id="musicToggle" checked> موسيقى هادئة في الخلفية</label>
+        <div class="row gap hidden" id="studioActions">
+          <button class="primary" id="openMemoriesBtn">📚 إلى ذكرياتي</button>
+          <button class="ghost" id="downloadBtn">⬇️ تنزيل الفيديو</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ذكرياتي ============ -->
+    <section class="view" id="view-memories" aria-labelledby="tab-memories">
+      <div class="stats">
+        <div><b id="statTotal">0</b><span>ذكرى</span></div>
+        <div><b id="statStreak">0</b><span>أيام متتالية</span></div>
+        <div><b id="statMonth">0</b><span>هذا الشهر</span></div>
+      </div>
+
+      <div class="card onthisday hidden" id="onThisDay"></div>
+
+      <div class="card calendar">
+        <div class="row between">
+          <button class="icon-btn" id="nextMonth" aria-label="الشهر التالي">›</button>
+          <h3 id="monthLabel"></h3>
+          <button class="icon-btn" id="prevMonth" aria-label="الشهر السابق">‹</button>
+        </div>
+        <div class="cal-grid cal-head" id="calHead"></div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <input type="search" id="search" placeholder="ابحث في ذكرياتك…">
+      <div class="timeline" id="timeline"></div>
+      <p class="empty muted hidden" id="emptyState">لا توجد ذكريات بعد. ابدأ بتدوين يومك الأول ✨</p>
+    </section>
+  </main>
+
+  <nav class="tabbar" role="tablist">
+    <button role="tab" id="tab-compose" class="active" data-view="compose">✍️<span>اكتب يومك</span></button>
+    <button role="tab" id="tab-memories" data-view="memories">🎞️<span>ذكرياتي</span></button>
+  </nav>
+
+  <!-- مشغل الذكرى -->
+  <dialog id="player">
+    <form method="dialog"><button class="icon-btn close" aria-label="إغلاق">✕</button></form>
+    <div class="player-body">
+      <video id="playerVideo" controls playsinline></video>
+      <div class="player-meta">
+        <p class="muted" id="playerDate"></p>
+        <h2 id="playerTitle"></h2>
+        <p id="playerSummary" class="summary"></p>
+        <details>
+          <summary>ما كتبته في ذلك اليوم</summary>
+          <p id="playerText" class="entry-text"></p>
+        </details>
+        <div class="row gap wrap">
+          <button class="ghost" id="playerDownload">⬇️ تنزيل</button>
+          <button class="ghost" id="playerRegenerate">🎬 إعادة الإنتاج</button>
+          <button class="danger" id="playerDelete">🗑️ حذف</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- تأكيد -->
+  <dialog id="confirmBox">
+    <form method="dialog" class="settings-form">
+      <h3 id="confirmText">متأكد؟</h3>
+      <div class="row gap">
+        <button class="danger" value="yes">نعم، احذف</button>
+        <button class="ghost" value="no">إلغاء</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="fix-webm-duration.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
