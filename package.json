@@ -1,0 +1,32 @@
+{
+  "name": "zikra",
+  "version": "1.0.0",
+  "description": "ذكرى — دوّن يومك بصوتك أو بالكتابة وحوّله إلى فيديو محفوظ في السحابة",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/haammo0odaif-hash/Memory-.git"
+  },
+  "bugs": {
+    "url": "https://github.com/haammo0odaif-hash/Memory-/issues"
+  },
+  "homepage": "https://github.com/haammo0odaif-hash/Memory-#readme",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
+    "@aws-sdk/client-s3": "^3.1192.0",
+    "express": "^5.3.0",
+    "fix-webm-duration": "^1.0.6",
+    "multer": "^2.5.0",
+    "zod": "^4.6.7"
+  },
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20.12"
+  }
+}
